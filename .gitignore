@@ -1,0 +1,35 @@
+# Python, IDEs and build outputs
+.venv/
+.vscode/
+__pycache__/
+*.egg-info/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+/build/
+/dist/
+
+# Datasets, experiments and generated outputs stay local.
+/data/
+/experiments/
+/outputs/
+*.ply
+*.pcd
+*.pt
+*.pth
+*.ckpt
+/RenderOption_*.json
+/run_open3d.sh
+/requirements-lseg.txt
+/docs/PROJECT_SUMMARY.zh-CN.md
+
+# The optional mask rebuild uses the pinned SAM 2 submodule.
+/third_party/*
+!/third_party/sam2/
+
+# Earlier Habitat data collection and online mapping exercises.
+/scripts/collect_habitat.py
+/scripts/reconstruct_habitat.py
+/scripts/test_habitat.py
+/src/scene_memory/simulation/
+/src/scene_memory/mapping/online_mapper.py

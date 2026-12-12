@@ -1,0 +1,65 @@
+{
+  "voxel_size_m": 0.05,
+  "association": {
+    "mode": "feature",
+    "use_visible_iou": false,
+    "max_centroid_distance_m": 0.50,
+    "min_voxel_coverage": 0.85,
+    "min_cosine_similarity": 0.75
+  },
+  "static_merge": {
+    "min_voxel_iou": 0.30,
+    "min_cosine_similarity": 0.80,
+    "primary_mode": "single"
+  },
+  "absence": {
+    "depth_margin_m": 0.10,
+    "min_valid_pixels": 50,
+    "min_free_fraction": 0.70,
+    "missing_count_threshold": 3,
+    "missing_confidence_threshold": 0.30
+  },
+  "week16_baseline": {
+    "input": "outputs/week14/dynamic_preview",
+    "start_frame": 4,
+    "end_frame": 7,
+    "mask_deduplication": false
+  },
+  "temporal_regression": {
+    "input": "outputs/week14/dynamic_preview",
+    "target_candidates": {
+      "1": 64,
+      "3": 64,
+      "4": 54,
+      "5": 7,
+      "6": 37,
+      "7": 2
+    }
+  },
+  "holdout": {
+    "input": "outputs/week17/holdout_preview",
+    "candidates_file": "candidates.json",
+    "start_frame": 1,
+    "end_frame": 7,
+    "checks": [
+      {
+        "name": "same_skillet",
+        "frame_id": 1,
+        "candidate_ids": [10, 28],
+        "expect_same_instance": true
+      },
+      {
+        "name": "separate_boxes",
+        "frame_id": 1,
+        "candidate_ids": [9, 15],
+        "expect_same_instance": false
+      },
+      {
+        "name": "same_right_box",
+        "frame_id": 1,
+        "candidate_ids": [15, 45],
+        "expect_same_instance": true
+      }
+    ]
+  }
+}
