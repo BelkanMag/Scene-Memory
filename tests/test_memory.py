@@ -21,6 +21,50 @@ def observation(points, frame_id=0, feature=(1, 0)):
     )
 
 
+class DepthFilteringTests(unittest.TestCase):
+    def test_cached_mask_keeps_main_layer_and_original_candidate_id(self):
+        import tempfile
+        from pathlib import Path
+        from scripts.preview_cache import load_cached_observations
+
+        depth = np.ones((10, 10))
+        depth[7:] = 8.0
+        frame = RGBDFrame(frame_id=0, rgb=np.zeros((10, 10, 3), dtype=np.uint8),
+                          depth=depth, K=np.eye(3), T_wc=np.eye(4))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "masks.npz"
+            np.savez(path, candidate_ids=[2, 7], boxes=[[0, 7, 10, 10], [0, 0, 10, 10]],
+                     masks=[depth == 8, depth > 0], features=[[1, 0], [0, 1]])
+
+            def load(**options):
+                return load_cached_observations(frame, path, VoxelMap(), **options)
+
+            obs, sources = load()
+            self.assertEqual([s["candidate_id"] for s in sources], [7])
+            np.testing.assert_equal(obs[0].feature, [0, 1])
+            self.assertEqual(len(obs[0].points_world), 70)
+            self.assertEqual(obs[0].bbox_max[2], 1.0)
+            self.assertEqual(load(depth_gap=None)[0][0].bbox_max[2], 8.0)
+            self.assertEqual(load(min_depth_layer_fraction=0.71)[0], [])
+            self.assertEqual(len(load(max_depth=3, depth_gap=None)[0][0].points_world), 70)
+
+    def test_cli_overrides_week17_settings(self):
+        import argparse
+        from scripts.replay import add_inputs, depth_options, read_config
+
+        parser = argparse.ArgumentParser()
+        add_inputs(parser)
+
+        def options(*args):
+            return depth_options(read_config(parser.parse_args(args)))
+
+        self.assertEqual(options(), dict(depth_gap=0.5, max_depth=None, min_depth_layer_fraction=0.70))
+        self.assertEqual(options("--depth-gap", "none", "--max-depth", "6",
+                                 "--min-depth-layer-fraction", "0.8"),
+                         dict(depth_gap=None, max_depth=6, min_depth_layer_fraction=0.8))
+        self.assertIsNone(options("--depth-gap", "none", "--max-depth", "none")["depth_gap"])
+
+
 class TemporalTests(unittest.TestCase):
     def setUp(self):
         # A planar surface at 1 m projects to 100 distinct pixels.

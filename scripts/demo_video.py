@@ -108,10 +108,46 @@ def opening(apartment, snapshots, voxel_size):
         yield im, counts[i - 1]
 
 
-def challenge(castle, voxel_size):
+def depth_comparison(frame, mask, observation, options):
+    """Plot frame 4 in the world XZ plane, fitting each measured box to its panel."""
+    valid = mask & np.isfinite(frame.depth) & (frame.depth > 0)
+    v, u = np.nonzero(valid)
+    z = frame.depth[v, u]
+    rays = np.column_stack((u, v, np.ones_like(u))) @ np.linalg.inv(frame.K).T
+    raw = transform_points(rays * z[:, None], frame.T_wc)
+    kept = observation.points_world
+    span = [np.ptp(p[:, 2]) for p in (raw, kept)]
+    im = page("01    /    Castle    ·    Frame 4    /    C54",
+              f"Can box length     {span[0]:.2f} m   →   {span[1]:.2f} m",
+              f"Depth filtering removes {len(raw) - len(kept)} of {len(raw)} points. Each top view is scaled to its own box.")
+    draw = ImageDraw.Draw(im)
+    settings = []
+    if options["depth_gap"] is not None:
+        settings.append(f"Gap {options['depth_gap']:g} m")
+    if options["max_depth"] is not None:
+        settings.append(f"Cap {options['max_depth']:g} m")
+    for x, points, title, color in [(44, raw, "No filter", RED),
+                                    (650, kept, "   ·   ".join(settings), MINT)]:
+        draw.rectangle((x, 197, x+586, 613), fill=PANEL)
+        label(im, x+24, 221, title, 28, color, True)
+        xy = -points[:, [2, 0]]
+        extent = np.ptp(xy, axis=0)
+        scale = 1 / max(extent[0] / 492, extent[1] / 250, 1e-9)
+        xy = (xy - xy.min(axis=0) - extent / 2) * scale + [x+293, 425]
+        draw.rectangle([tuple(xy.min(axis=0)), tuple(xy.max(axis=0))], outline=color, width=3)
+        for u, v in xy:
+            draw.ellipse((u-3, v-3, u+3, v+3), fill=WHITE)
+        label(im, x, 642, f"{len(points)} points     /     {extent[0]:.2f} m along Z", 26, color, True)
+    return im
+
+
+def challenge(castle, voxel_size, report):
     frame = read_rgbd_frame(castle, 4)
     masks = mask_data(castle, 4)
-    observations, sources = load_cached_observations(frame, cache_path(castle, 4), VoxelMap(voxel_size))
+    options = report["depth_filter"]
+    observations, sources = load_cached_observations(
+        frame, cache_path(castle, 4), VoxelMap(voxel_size), **options
+    )
     by_id = {s["candidate_id"]: o for s, o in zip(sources, observations)}
     rgb = photo(frame)
     im = page("01    /    Castle    ·    Frame 4", "One can, two masks",
@@ -125,6 +161,9 @@ def challenge(castle, voxel_size):
         label(im, x, 628, f"C{cid}    /    " + ("Whole can" if j == 0 else "Surface fragment"),
               29, color, True)
     yield im, 4 * FPS
+    if options["depth_gap"] is not None or options["max_depth"] is not None:
+        yield depth_comparison(frame, masks[54][1], by_id[54], options), 5 * FPS
+    can, fragment = report["castle"]["modes"]["off"]["pairs"]["same_can"]["final_ids"]
     im = page("01    /    Castle    ·    Before fusion", "Two masks become two 3D records",
               "Each mask contributes a separate set of occupied voxels. The two sets overlap.")
     cut(im, rgb, (0, 65, 480, 425), (44, 195, 576, 432), [(masks[54][0], MINT)])
@@ -141,8 +180,8 @@ def challenge(castle, voxel_size):
     im.paste(view, (652, 195))
     shared = len(by_id[54].voxel_keys & by_id[123].voxel_keys)
     label(im, 676, 578, f"{shared} shared voxels in frame 4", 22, DIM)
-    label(im, 699, 646, "Can ID 54", 26, MINT, True)
-    label(im, 963, 646, "Fragment ID 123", 26, GOLD, True)
+    label(im, 699, 646, f"Can ID {can}", 26, MINT, True)
+    label(im, 963, 646, f"Fragment ID {fragment}", 26, GOLD, True)
     yield im, round(4.5 * FPS)
 
 
@@ -172,8 +211,8 @@ def fusion(scene, sequence, report, maps):
                      ("Chair backs", "separate_chair_backs", [81, 74], (0, 219, 144, 276))]
             section = "02    /    Castle    ·    Frames 4–7"
         else:
-            note = ("The first pairing leaves the two skillet fragments separate." if mode == "single" else
-                    "A third record links the skillet pair. The two boxes keep distinct IDs.")
+            note = ("The first pairing leaves the labeled skillet fragments separate." if mode == "single" else
+                    "The skillet fragments merge. The two boxes keep separate IDs.")
             items = [("Skillet", "same_skillet", [10, 28], (56, 196, 418, 340)),
                      ("Cheez-It", "separate_boxes", [9, 15], (323, 209, 477, 270))]
             section = "03    /    Apartment    ·    Held-out scene    /    Frozen thresholds"
@@ -199,7 +238,8 @@ def fusion(scene, sequence, report, maps):
                 mode, "Can merged, chairs distinct"
             )
         else:
-            footer = f"{len(r['labeled_instance_ids']['skillet'])} IDs remain on the skillet"
+            count = len(r["labeled_instance_ids"]["skillet"])
+            footer = f"{count} skillet IDs     /     Right box   {pair(r, 'same_right_box')}"
         label(im, 626, 647, footer, 24, hue, True)
         if castle:
             yield im, round(seconds * FPS)
@@ -218,19 +258,22 @@ def temporal(castle, dynamic):
     grid = VoxelMap(dynamic["voxel_size_m"])
 
     def points(i):
-        obs, src = load_cached_observations(frames[i], cache_path(castle, i), grid)
+        obs, src = load_cached_observations(frames[i], cache_path(castle, i), grid, **dynamic["depth_filter"])
         return next(o.points_world for o, s in zip(obs, src) if s["candidate_id"] == rows[i]["target_candidate_id"])
 
     surface = points(1)
     seconds = (1.5, 2.5, 3.5, 2.5, 3.5, 2, 3.5, 3)
+    ids_b = [row["target_object_id"] for row in rows[4:]]
+    stable = len(set(ids_b)) == 1
     titles = ["Before the can appears", "A can appears at A", "A nearer object blocks the view",
               "The can returns to view", "The can moves to B", "A second clear view of A",
-              "The can is missing from A", "The can at B gets another ID"]
+              "The can is missing from A", "The can keeps its ID at B" if stable else "The can at B changes ID"]
     notes = ["No can record yet.", "The first observation creates a record.",
              "No free-space evidence. The missing count stays at zero.",
-             "The can matches its original record, ID 185.", "Depth rays now pass through the old surface.",
+             f"The can matches its original record, ID {rows[1]['target_object_id']}.", "Depth rays now pass through the old surface.",
              "More free-space evidence accumulates.", "The count and confidence thresholds are both met.",
-             "The can stays at B, but its ID changes from 206 to 207."]
+             (f"ID {ids_b[0]} stays at B from frame 4 through frame 7. A and B have separate records."
+              if stable else f"At B, the can matches IDs {' → '.join(map(str, ids_b))} across frames 4–7.")]
     for i, row in enumerate(rows):
         frame = frames[i]
         a = row["record_at_a"] or {}
@@ -351,7 +394,7 @@ def render(output, ffmpeg, castle, apartment, report, dynamic, maps, snapshots):
     if ffmpeg:
         slides = [
             *hook,
-            *challenge(castle, dynamic["voxel_size_m"]),
+            *challenge(castle, dynamic["voxel_size_m"], report),
             *fusion("castle", castle, report, maps),
             *fusion("apartment", apartment, report, maps),
             *events,

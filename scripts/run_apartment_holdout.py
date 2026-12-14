@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from scripts.replay import ROOT, add_inputs, read_config, replay_frozen_config
+from scripts.replay import ROOT, depth_options, add_inputs, read_config, replay_frozen_config
 from scripts.replay import MODES, evaluate_mode, load_annotations
 
 
@@ -38,6 +38,7 @@ def main():
         "annotations": str(annotation_path),
         "frame_range": [start, end],
         "voxel_size_m": voxel_size,
+        "depth_filter": depth_options(config),
         "association": association,
         "absence": absence,
         "static_merge": thresholds,

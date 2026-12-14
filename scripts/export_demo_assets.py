@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from scripts.run_castle_merge import CHECKS, LABELS
 from scripts.run_temporal_regression import run_regression
-from scripts.replay import ROOT, load_annotations, replay_frozen_config, add_inputs, read_config
+from scripts.replay import ROOT, load_annotations, replay_frozen_config, add_inputs, read_config, depth_options
 from scene_memory.data.frame_io import read_rgbd_frame
 from scene_memory.geometry.transforms import invert_transform, transform_points
 from scene_memory.memory.mask_deduplication import suppress_nested_masks
@@ -57,6 +57,8 @@ def world_projection(frame, records, voxel_size):
         rgb = np.array(colorsys.hsv_to_rgb(hue, 0.72, 1.0)) * 255
         colors.append(np.broadcast_to(rgb, camera_points.shape))
 
+    if not points:
+        return Image.fromarray(frame.rgb)
     points = np.concatenate(points)
     colors = np.concatenate(colors)
     positive = points[:, 2] > 0.08
@@ -134,6 +136,11 @@ def evaluate_scene(sequence, start, end, config, annotations, checks, frame_id, 
                            len(by_id[ids[0]].voxel_keys & by_id[ids[1]].voxel_keys)}
         target_ids = next(iter(pairs.values()))["final_ids"]
         results[mode] = {
+            "observation_count": sum(len(row) for row in associations.values()),
+            "aabb_extent_xyz_m": {
+                str(oid): (by_id[oid].bbox_max - by_id[oid].bbox_min).round(6).tolist()
+                for oid in sorted(set().union(*groups.values()))
+            },
             "record_count": len(after),
             "labeled_instance_ids": {name: sorted(ids) for name, ids in groups.items()},
             "pairs": pairs,
@@ -147,7 +154,7 @@ def timeline_image(scene, rows, columns):
     row_height = 51
     image, draw = page(
         (1200, 150 + row_height * len(rows)), f"{scene}  /  Observation timeline",
-        "Baseline replay • cached frames in acquisition order",
+        "Before static merging • cached frames in acquisition order",
     )
     offsets = np.cumsum((32, *(width for _, width in columns[:-1])))
     for x, (header, _) in zip(offsets, columns):
@@ -180,7 +187,7 @@ def main():
         ("castle", "Castle", castle, 4, 7, castle_annotations, castle_checks, 4),
         ("apartment", "Apartment", apartment, 1, 7, apart_annotations, apart_checks, 4),
     )
-    report, maps, snapshots = {}, {}, []
+    report, maps, snapshots = {"depth_filter": depth_options(config)}, {}, []
     for key, title, sequence, start, end, annotations, checks, frame_id in scenes:
         results, views, associations = evaluate_scene(
             sequence, start, end, config, annotations, checks, frame_id,
@@ -224,6 +231,7 @@ def main():
     report["castle"]["timeline"] = castle_rows
 
     report["castle"]["checks"] = dynamic["checks"]
+    report["castle"]["final_frame_matches"] = dynamic["timeline"][-1]["eligible_matches"]
     (args.output_dir / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if not dynamic["passed"]:
         raise RuntimeError("Regression failed. Inspect comparison.json before rendering the demo.")

@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from scripts.replay import ROOT, add_inputs, read_config, replay_frozen_config
+from scripts.replay import ROOT, depth_options, add_inputs, read_config, replay_frozen_config
 
 
 def check_timeline(timeline, absence):
@@ -74,6 +74,18 @@ def run_regression(config):
     candidates = {int(frame_id): candidate_id for frame_id, candidate_id in settings["target_candidates"].items()}
     events = json.loads((sequence / "events.json").read_text(encoding="utf-8"))
     snapshots = {}
+    eligible = {}
+
+    def capture_matches(frame_id, sources, event, index, object_id, **metrics):
+        if event != "eligible" or sources[index]["candidate_id"] != candidates.get(frame_id):
+            return
+        eligible.setdefault(frame_id, []).append({
+            "object_id": object_id,
+            "centroid_distance_m": metrics["distance_m"],
+            "voxel_coverage": metrics["coverage"],
+            "cosine": metrics["cosine"],
+            "score": -metrics["priority"],
+        })
 
     def capture_temporal_state(frame_id, observed_ids, verified_absent_ids, records):
         snapshots[frame_id] = {
@@ -91,7 +103,8 @@ def run_regression(config):
 
     start, end = events[0]["frame_id"], events[-1]["frame_id"]
     _, associations, voxel_size = replay_frozen_config(
-        sequence, start, end, config, temporal_trace=capture_temporal_state
+        sequence, start, end, config, temporal_trace=capture_temporal_state,
+        association_trace=capture_matches,
     )
     first_a_frame = next(event["frame_id"] for event in events if event["event"] == "target_at_a")
     old_id = associations[first_a_frame].get(candidates[first_a_frame])
@@ -105,6 +118,7 @@ def run_regression(config):
             **event,
             "target_candidate_id": candidate_id,
             "target_object_id": target_id,
+            "eligible_matches": eligible.get(frame_id, []),
             "target_record": frame_records.get(target_id, {}),
             "record_at_a": frame_records.get(old_id),
         })
@@ -118,6 +132,7 @@ def run_regression(config):
         "input": str(sequence),
         "frame_range": [start, end],
         "voxel_size_m": voxel_size,
+        "depth_filter": depth_options(config),
         "association": config["association"],
         "absence": config["absence"],
         "static_merge": False,

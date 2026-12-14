@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from scripts.replay import ROOT, MODES, add_inputs, evaluate_mode, read_config, replay_frozen_config
+from scripts.replay import ROOT, depth_options, MODES, add_inputs, evaluate_mode, read_config, replay_frozen_config
 
 
 CHECKS = (
@@ -30,6 +30,7 @@ def main():
     for mode in MODES:
         result = evaluate_mode(records, associations, LABELS, CHECKS, config["static_merge"], mode)
         result.pop("box_overlap")
+        result["depth_filter"] = depth_options(config)
         result["candidate_to_object_by_frame"] = associations
         log = args.output_dir / f"merge-{mode}" / "merge_log.json"
         log.parent.mkdir(parents=True, exist_ok=True)

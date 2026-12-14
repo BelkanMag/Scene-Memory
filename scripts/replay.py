@@ -1,6 +1,9 @@
 """Shared cached RGB-D replay and pair evaluation for the two preview sequences."""
 
+import argparse
 import json
+import math
+from functools import partial
 from pathlib import Path
 
 from scene_memory.data.frame_io import read_rgbd_frame
@@ -16,14 +19,55 @@ ROOT = Path(__file__).resolve().parents[1]
 MODES = ("off", "single", "multi")
 
 
-def add_inputs(parser):
+def _depth_limit(value):
+    if value.lower() == "none":
+        return None
+    metres = float(value)
+    if not math.isfinite(metres) or metres <= 0:
+        raise argparse.ArgumentTypeError("Use a positive distance in metres or 'none'.")
+    return metres
+
+
+def _fraction(value):
+    fraction = float(value)
+    if not 0 < fraction <= 1:
+        raise argparse.ArgumentTypeError("Use a fraction in (0, 1].")
+    return fraction
+
+
+def add_depth_inputs(parser):
     parser.add_argument("--config", type=Path, default=ROOT / "configs/week17.json")
+    parser.add_argument("--depth-gap", dest="depth_gap_m", type=_depth_limit, default=argparse.SUPPRESS,
+                        help="Split sorted mask depths at gaps above this many metres, or 'none'.")
+    parser.add_argument("--max-depth", dest="max_depth_m", type=_depth_limit, default=argparse.SUPPRESS,
+                        help="Discard depths beyond this many metres, or 'none' for no cap.")
+    parser.add_argument("--min-depth-layer-fraction", type=_fraction, default=argparse.SUPPRESS,
+                        help="Minimum share of valid pixels in the largest depth layer.")
+
+
+def add_inputs(parser):
+    add_depth_inputs(parser)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data",
                         help="Parent of dynamic_preview and holdout_preview")
 
 
+def depth_options(config):
+    return {
+        "depth_gap": config["depth_gap_m"],
+        "max_depth": config["max_depth_m"],
+        "min_depth_layer_fraction": config["min_depth_layer_fraction"],
+    }
+
+
 def read_config(args):
     config = json.loads(args.config.read_text(encoding="utf-8"))
+    for name in ("depth_gap_m", "max_depth_m", "min_depth_layer_fraction"):
+        if hasattr(args, name):
+            config[name] = getattr(args, name)
+    if not 0 < config["min_depth_layer_fraction"] <= 1:
+        raise ValueError("min_depth_layer_fraction must be in (0, 1].")
+    if not hasattr(args, "data_dir"):
+        return config
     for key in ("week16_baseline", "temporal_regression", "holdout"):
         name = Path(config[key]["input"]).name
         config[key]["input"] = str(args.data_dir.resolve() / name)
@@ -32,7 +76,8 @@ def read_config(args):
 
 def replay(
     sequence_dir, start_frame, end_frame, *, voxel_size_m=None,
-    use_visible_iou=False, frame_options=None, temporal_options=None, mask_filter=None,
+    use_visible_iou=False, frame_options=None, temporal_options=None,
+    mask_filter=None, depth_filter=None, association_trace=None,
 ):
     metadata = json.loads((sequence_dir / "metadata.json").read_text(encoding="utf-8"))
     if not 0 <= start_frame <= end_frame < metadata["frame_count"]:
@@ -49,10 +94,13 @@ def replay(
     for frame_id in range(start_frame, end_frame + 1):
         frame = read_rgbd_frame(sequence_dir, frame_id, intrinsics)
         observations, sources = load_cached_observations(
-            frame, cache_path(sequence_dir, frame_id), grid, include_masks=mask_filter is not None
+            frame, cache_path(sequence_dir, frame_id), grid,
+            include_masks=mask_filter is not None, **(depth_filter or {}),
         )
         if mask_filter is not None:
             observations, sources = mask_filter(observations, sources)
+        if association_trace is not None:
+            options["trace"] = partial(association_trace, frame_id, sources)
         object_ids = pipeline.process_rgbd_frame(frame, observations, **options)
         associations[frame_id] = {
             source["candidate_id"]: object_id for source, object_id in zip(sources, object_ids)
@@ -61,7 +109,9 @@ def replay(
     return memory.get_all_objects(), associations, grid.voxel_size
 
 
-def replay_frozen_config(sequence, start, end, config, *, temporal_trace=None, mask_filter=None):
+def replay_frozen_config(
+    sequence, start, end, config, *, temporal_trace=None, mask_filter=None, association_trace=None,
+):
     """Run the same configured per-frame association for both Week 17 evaluations."""
     association = config["association"]
     if association["mode"] != "feature":
@@ -87,6 +137,8 @@ def replay_frozen_config(sequence, start, end, config, *, temporal_trace=None, m
             "missing_confidence_threshold": absence["missing_confidence_threshold"],
         },
         mask_filter=mask_filter,
+        depth_filter=depth_options(config),
+        association_trace=association_trace,
     )
 
 

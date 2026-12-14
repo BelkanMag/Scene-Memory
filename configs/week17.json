@@ -1,5 +1,8 @@
 {
   "voxel_size_m": 0.05,
+  "depth_gap_m": 0.5,
+  "max_depth_m": null,
+  "min_depth_layer_fraction": 0.70,
   "association": {
     "mode": "feature",
     "use_visible_iou": false,

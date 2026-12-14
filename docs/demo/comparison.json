@@ -1,4 +1,9 @@
 {
+  "depth_filter": {
+    "depth_gap": 0.5,
+    "max_depth": null,
+    "min_depth_layer_fraction": 0.7
+  },
   "castle": {
     "frame_range": [
       4,
@@ -6,127 +11,199 @@
     ],
     "modes": {
       "off": {
-        "record_count": 266,
+        "observation_count": 719,
+        "aabb_extent_xyz_m": {
+          "53": [
+            0.098623,
+            0.098895,
+            0.138705
+          ],
+          "73": [
+            1.344105,
+            1.950485,
+            3.018028
+          ],
+          "80": [
+            0.653314,
+            1.17931,
+            1.140074
+          ],
+          "120": [
+            0.030931,
+            0.091525,
+            0.137918
+          ]
+        },
+        "record_count": 256,
         "labeled_instance_ids": {
           "can": [
-            54,
-            123
+            53,
+            120
           ],
           "chair_a": [
-            81
+            80
           ],
           "chair_b": [
-            74
+            73
           ]
         },
         "pairs": {
           "same_can": {
             "final_ids": [
-              54,
-              123
+              53,
+              120
             ],
-            "shared_voxels": 21
+            "shared_voxels": 12
           },
           "separate_chair_backs": {
             "final_ids": [
-              81,
-              74
+              80,
+              73
             ],
             "shared_voxels": 0
           }
         },
-        "target_pair_label": "54 / 123"
+        "target_pair_label": "53 / 120"
       },
       "aggressive": {
-        "record_count": 99,
+        "observation_count": 272,
+        "aabb_extent_xyz_m": {
+          "21": [
+            0.098623,
+            0.098895,
+            0.138705
+          ],
+          "32": [
+            0.65112,
+            1.163014,
+            1.1369
+          ]
+        },
+        "record_count": 93,
         "labeled_instance_ids": {
           "can": [
-            20
+            21
           ],
           "chair_a": [
-            31
+            32
           ],
           "chair_b": []
         },
         "pairs": {
           "same_can": {
             "final_ids": [
-              20,
+              21,
               null
             ],
             "shared_voxels": null
           },
           "separate_chair_backs": {
             "final_ids": [
-              31,
+              32,
               null
             ],
             "shared_voxels": null
           }
         },
-        "target_pair_label": "20 / filtered"
+        "target_pair_label": "21 / filtered"
       },
       "single": {
-        "record_count": 196,
+        "observation_count": 719,
+        "aabb_extent_xyz_m": {
+          "53": [
+            0.098623,
+            0.098895,
+            0.138705
+          ],
+          "73": [
+            1.359208,
+            1.951045,
+            3.072634
+          ],
+          "80": [
+            1.240769,
+            1.759466,
+            1.970308
+          ]
+        },
+        "record_count": 189,
         "labeled_instance_ids": {
           "can": [
-            54
+            53
           ],
           "chair_a": [
-            81
+            80
           ],
           "chair_b": [
-            74
+            73
           ]
         },
         "pairs": {
           "same_can": {
             "final_ids": [
-              54,
-              54
+              53,
+              53
             ],
-            "shared_voxels": 58
+            "shared_voxels": 17
           },
           "separate_chair_backs": {
             "final_ids": [
-              81,
-              74
+              80,
+              73
             ],
             "shared_voxels": 0
           }
         },
-        "target_pair_label": "54 / 54"
+        "target_pair_label": "53 / 53"
       },
       "multi": {
-        "record_count": 179,
+        "observation_count": 719,
+        "aabb_extent_xyz_m": {
+          "53": [
+            0.098623,
+            0.098895,
+            0.138705
+          ],
+          "65": [
+            1.359208,
+            1.951045,
+            3.072634
+          ],
+          "80": [
+            1.317279,
+            1.866918,
+            2.76274
+          ]
+        },
+        "record_count": 173,
         "labeled_instance_ids": {
           "can": [
-            54
+            53
           ],
           "chair_a": [
-            81
+            80
           ],
           "chair_b": [
-            66
+            65
           ]
         },
         "pairs": {
           "same_can": {
             "final_ids": [
-              54,
-              54
+              53,
+              53
             ],
-            "shared_voxels": 58
+            "shared_voxels": 17
           },
           "separate_chair_backs": {
             "final_ids": [
-              81,
-              66
+              80,
+              65
             ],
             "shared_voxels": 3
           }
         },
-        "target_pair_label": "54 / 54"
+        "target_pair_label": "53 / 53"
       }
     },
     "timeline": [
@@ -146,7 +223,7 @@
         "Yes",
         "No",
         "0",
-        "185"
+        "181"
       ],
       [
         "2",
@@ -164,7 +241,7 @@
         "Yes",
         "No",
         "0",
-        "185"
+        "181"
       ],
       [
         "4",
@@ -173,7 +250,7 @@
         "No",
         "Yes",
         "1",
-        "206"
+        "202"
       ],
       [
         "5",
@@ -182,7 +259,7 @@
         "No",
         "Yes",
         "2",
-        "206"
+        "202"
       ],
       [
         "6",
@@ -191,7 +268,7 @@
         "No",
         "Yes",
         "3",
-        "206"
+        "202"
       ],
       [
         "7",
@@ -200,7 +277,7 @@
         "No",
         "Yes",
         "4",
-        "207"
+        "202"
       ]
     ],
     "checks": {
@@ -210,7 +287,23 @@
       "a_updates_follow_absence_evidence": true,
       "a_becomes_missing": true,
       "b_observed_with_id_distinct_from_a": true
-    }
+    },
+    "final_frame_matches": [
+      {
+        "object_id": 202,
+        "centroid_distance_m": 0.0033028885292690742,
+        "voxel_coverage": 1.0,
+        "cosine": 0.9719282984733582,
+        "score": 0.9929820746183395
+      },
+      {
+        "object_id": 203,
+        "centroid_distance_m": 0.0679065808683253,
+        "voxel_coverage": 0.7058823529411765,
+        "cosine": 0.9256215691566467,
+        "score": 0.9134988114208364
+      }
+    ]
   },
   "apartment": {
     "frame_range": [
@@ -219,7 +312,55 @@
     ],
     "modes": {
       "off": {
-        "record_count": 72,
+        "observation_count": 301,
+        "aabb_extent_xyz_m": {
+          "8": [
+            0.068163,
+            0.160737,
+            0.208678
+          ],
+          "9": [
+            0.265026,
+            0.335604,
+            0.130103
+          ],
+          "14": [
+            0.066994,
+            0.160902,
+            0.210659
+          ],
+          "20": [
+            0.266307,
+            0.440224,
+            0.130103
+          ],
+          "27": [
+            0.264797,
+            0.440206,
+            0.130103
+          ],
+          "35": [
+            0.040874,
+            0.159834,
+            0.03133
+          ],
+          "36": [
+            0.057146,
+            0.128053,
+            0.128519
+          ],
+          "41": [
+            0.064701,
+            0.157856,
+            0.031345
+          ],
+          "63": [
+            0.005283,
+            0.159329,
+            0.204889
+          ]
+        },
+        "record_count": 71,
         "labeled_instance_ids": {
           "left_box": [
             8
@@ -227,15 +368,14 @@
           "right_box": [
             14,
             41,
-            64
+            63
           ],
           "skillet": [
             9,
             20,
             27,
             35,
-            36,
-            61
+            36
           ]
         },
         "pairs": {
@@ -244,14 +384,14 @@
               9,
               27
             ],
-            "shared_voxels": 85
+            "shared_voxels": 64
           },
           "separate_boxes": {
             "final_ids": [
               8,
               14
             ],
-            "shared_voxels": 1
+            "shared_voxels": 0
           },
           "same_right_box": {
             "final_ids": [
@@ -264,7 +404,30 @@
         "target_pair_label": "9 / 27"
       },
       "aggressive": {
-        "record_count": 37,
+        "observation_count": 191,
+        "aabb_extent_xyz_m": {
+          "6": [
+            0.068163,
+            0.160737,
+            0.208678
+          ],
+          "11": [
+            0.066994,
+            0.160902,
+            0.210659
+          ],
+          "20": [
+            0.266307,
+            0.440245,
+            0.130103
+          ],
+          "34": [
+            0.038782,
+            0.159834,
+            0.03072
+          ]
+        },
+        "record_count": 36,
         "labeled_instance_ids": {
           "left_box": [
             6
@@ -290,7 +453,7 @@
               6,
               11
             ],
-            "shared_voxels": 1
+            "shared_voxels": 0
           },
           "same_right_box": {
             "final_ids": [
@@ -303,7 +466,45 @@
         "target_pair_label": "filtered / 20"
       },
       "single": {
-        "record_count": 48,
+        "observation_count": 301,
+        "aabb_extent_xyz_m": {
+          "8": [
+            0.068163,
+            0.160737,
+            0.208678
+          ],
+          "9": [
+            0.265026,
+            0.335604,
+            0.130103
+          ],
+          "14": [
+            0.066994,
+            0.160902,
+            0.210659
+          ],
+          "20": [
+            0.266307,
+            0.440224,
+            0.130103
+          ],
+          "35": [
+            0.040874,
+            0.159834,
+            0.03133
+          ],
+          "36": [
+            0.057146,
+            0.128053,
+            0.128519
+          ],
+          "41": [
+            0.064701,
+            0.157856,
+            0.031345
+          ]
+        },
+        "record_count": 47,
         "labeled_instance_ids": {
           "left_box": [
             8
@@ -314,26 +515,25 @@
           ],
           "skillet": [
             9,
-            27,
+            20,
             35,
-            36,
-            61
+            36
           ]
         },
         "pairs": {
           "same_skillet": {
             "final_ids": [
               9,
-              27
+              20
             ],
-            "shared_voxels": 105
+            "shared_voxels": 65
           },
           "separate_boxes": {
             "final_ids": [
               8,
               14
             ],
-            "shared_voxels": 1
+            "shared_voxels": 0
           },
           "same_right_box": {
             "final_ids": [
@@ -343,23 +543,49 @@
             "shared_voxels": 8
           }
         },
-        "target_pair_label": "9 / 27"
+        "target_pair_label": "9 / 20"
       },
       "multi": {
-        "record_count": 40,
+        "observation_count": 301,
+        "aabb_extent_xyz_m": {
+          "8": [
+            0.068163,
+            0.160737,
+            0.208678
+          ],
+          "9": [
+            0.266307,
+            0.440245,
+            0.130103
+          ],
+          "14": [
+            0.066994,
+            0.160902,
+            0.210659
+          ],
+          "35": [
+            0.040874,
+            0.159834,
+            0.03133
+          ],
+          "36": [
+            0.057146,
+            0.128053,
+            0.128519
+          ]
+        },
+        "record_count": 38,
         "labeled_instance_ids": {
           "left_box": [
             8
           ],
           "right_box": [
-            14,
-            41
+            14
           ],
           "skillet": [
             9,
             35,
-            36,
-            61
+            36
           ]
         },
         "pairs": {
@@ -368,21 +594,21 @@
               9,
               9
             ],
-            "shared_voxels": 215
+            "shared_voxels": 72
           },
           "separate_boxes": {
             "final_ids": [
               8,
               14
             ],
-            "shared_voxels": 1
+            "shared_voxels": 0
           },
           "same_right_box": {
             "final_ids": [
               14,
-              41
+              14
             ],
-            "shared_voxels": 8
+            "shared_voxels": 24
           }
         },
         "target_pair_label": "9 / 9"
@@ -413,14 +639,14 @@
       [
         "4",
         "Observed",
-        "9, 20, 27, 61",
+        "9, 20, 27, 35",
         "8",
-        "14, 41, 64"
+        "14, 41, 63"
       ],
       [
         "5",
         "Observed",
-        "9, 20, 61",
+        "9, 20, 35",
         "8",
         "14, 41"
       ],
@@ -434,7 +660,7 @@
       [
         "7",
         "Observed",
-        "9, 20, 61",
+        "9, 20, 35",
         "8",
         "14, 41"
       ]

@@ -99,7 +99,8 @@ def match_observations(
 
             candidates.append((priority, distance, index, record.object_id))
             if trace is not None:
-                trace("eligible", index, record.object_id, cosine=cosine, priority=float(priority))
+                trace("eligible", index, record.object_id, cosine=cosine, priority=float(priority),
+                      distance_m=float(distance), coverage=coverage)
 
     candidates.sort(key=lambda pair: pair[:2])
     match_dict = {}

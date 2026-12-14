@@ -4,7 +4,7 @@ import torch
 from PIL import Image
 
 class RegionEncoder:
-    def __init__(self, device="cuda"):
+    def __init__(self, device="cuda" if torch.cuda.is_available() else "cpu"):
         self.device = device
         self.model, self.preprocess = clip.load("ViT-B/32", device=device)
         self.model.eval()

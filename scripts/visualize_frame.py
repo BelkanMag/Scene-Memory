@@ -11,6 +11,7 @@ from scene_memory.geometry.camera import pinhole_intrinsics
 from scene_memory.geometry.transforms import invert_transform
 from scene_memory.mapping.voxel_map import VoxelMap
 from scripts.preview_cache import build_cache, cache_path, load_cached_observations
+from scripts.replay import add_depth_inputs, depth_options, read_config
 from scripts.visualization import rgbd_frame_to_open3d, show_rgbd_frame
 
 DEFAULT_SEQUENCE = Path(__file__).resolve().parents[1] / "data/dynamic_preview"
@@ -62,6 +63,7 @@ def show_frame(background, observations, sources, frame):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_depth_inputs(parser)
     parser.add_argument("--input", type=Path, default=DEFAULT_SEQUENCE, help="RGB-D sequence directory")
     parser.add_argument("--frame", type=int, help="Visualize this frame, or cache only this frame")
     parser.add_argument("--build-cache", action="store_true", help="Run SAM2 and CLIP and save their outputs")
@@ -95,7 +97,10 @@ def main():
 
     frame = read_rgbd_frame(args.input, frame_id, K)
     # Object proposals use the voxel grid for indexing only.
-    observations, sources = load_cached_observations(frame, path, VoxelMap())
+    config = read_config(args)
+    observations, sources = load_cached_observations(
+        frame, path, VoxelMap(config["voxel_size_m"]), **depth_options(config)
+    )
     if args.list_candidates:
         print(f"Frame {frame_id:04d}: {len(sources)} candidates with valid 3D points")
         for source in sources:

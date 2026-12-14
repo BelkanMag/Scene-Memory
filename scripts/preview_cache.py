@@ -54,7 +54,10 @@ def build_cache(sequence_dir, frame_ids, K):
         print(f"Frame {frame_id:04d}: cached {len(candidate_ids)} candidates", flush=True)
 
 
-def load_cached_observations(frame, path, voxel_map, include_masks=False):
+def load_cached_observations(
+    frame, path, voxel_map, include_masks=False, max_depth=None, depth_gap=0.5,
+    min_depth_layer_fraction=0.70,
+):
     with np.load(path, allow_pickle=False) as cache:
         candidates = []
         features_by_id = {}
@@ -65,7 +68,10 @@ def load_cached_observations(frame, path, voxel_map, include_masks=False):
             candidates.append({"candidate_id": candidate_id, "bbox_xyxy": box.tolist(), "mask": mask})
             features_by_id[candidate_id] = feature
 
-    observations, sources = observations_from_masks(frame, candidates, voxel_map)
+    observations, sources = observations_from_masks(
+        frame, candidates, voxel_map, max_depth=max_depth, depth_gap=depth_gap,
+        min_depth_layer_fraction=min_depth_layer_fraction,
+    )
     # 3D filtering may discard candidates, so join embeddings by candidate ID.
     if include_masks:
         masks_by_id = {c["candidate_id"]: c["mask"] for c in candidates}
