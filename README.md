@@ -2,11 +2,12 @@
 
 *An experimental RGB-D pipeline for open-vocabulary 3D object mapping, multi-view association, and temporal state tracking in Habitat-Sim.*
 
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)
-![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-EE4C2C)
-![SAM 2.1 and CLIP](https://img.shields.io/badge/SAM_2.1-CLIP-167D76)
-![Habitat-Sim](https://img.shields.io/badge/Simulator-Habitat--Sim-435B85)
-[![License MIT](https://img.shields.io/badge/Code-MIT-328253)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-EE4C2C)](https://pytorch.org/get-started/locally/)
+[![Segmenter SAM 2.1](https://img.shields.io/badge/Segmenter-SAM_2.1-167D76)](https://github.com/facebookresearch/sam2)
+[![Encoder CLIP](https://img.shields.io/badge/Encoder-CLIP-6654A3)](https://github.com/openai/CLIP)
+[![Habitat-Sim](https://img.shields.io/badge/Simulator-Habitat--Sim-435B85)](https://github.com/facebookresearch/habitat-sim)
+[![License MIT](https://img.shields.io/badge/License-MIT-328253)](LICENSE)
 
 <p align="center">
   <a href="docs/demo/scene-memory-demo.mp4"><img src="docs/demo/teaser.gif" width="800" alt="Apartment RGB-D views build a colored 3D object map. In Castle a can disappears behind a box, reappears, then moves to a new location."></a>
