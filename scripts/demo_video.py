@@ -338,7 +338,7 @@ def storyboard(events, rows):
 
 
 def end_card():
-    im = page("Scene memory    /    Run the demo", "Reproducible from cached features (CPU only)", "")
+    im = page("Scene memory    /    Run the demo", "Reproducible from cached features", "")
     for j, (title, path) in enumerate([("Castle fusion", "run_castle_merge"),
                                        ("Apartment holdout", "run_apartment_holdout"),
                                        ("Temporal tracking", "run_temporal_regression")]):

@@ -13,7 +13,7 @@
   <a href="docs/demo/scene-memory-demo.mp4"><img src="docs/demo/teaser.gif" width="800" alt="Apartment RGB-D views build a colored 3D object map. In Castle a can disappears behind a box, reappears, then moves to a new location."></a>
   <br>
   <a href="docs/demo/scene-memory-demo.mp4"><strong>Watch the full demo</strong></a>
-  &nbsp; · &nbsp; <a href="#quick-start">Run on CPU</a>
+  &nbsp; · &nbsp; <a href="#quick-start">Run from cache</a>
   &nbsp; · &nbsp; <a href="docs/demo/comparison.json">Inspect results</a>
 </p>
 
@@ -261,7 +261,7 @@ This creates `data/dynamic_preview/` (Castle) and `data/holdout_preview/` (Apart
 
 <a id="quick-start"></a>
 
-### Quick start · CPU only
+### Quick start · No GPU Required
 
 **1. Compare static merging in Castle.**
 
@@ -385,7 +385,7 @@ python scripts/visualize_frame.py --input outputs/rebuild/holdout_preview --buil
 </details>
 
 <details>
-<summary>Optional · Run the CPU unit tests</summary>
+<summary>Optional · Run the unit tests</summary>
 
 With the dependencies and `PYTHONPATH` above, run the tests from the repository root.
 

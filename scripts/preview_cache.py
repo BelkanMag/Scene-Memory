@@ -1,5 +1,6 @@
 """Read cached masks and region features, or recompute them on CUDA."""
 
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import numpy as np
