@@ -9,6 +9,8 @@
 [![Habitat-Sim](https://img.shields.io/badge/Simulator-Habitat--Sim-435B85)](https://github.com/facebookresearch/habitat-sim)
 [![License MIT](https://img.shields.io/badge/License-MIT-328253)](LICENSE)
 
+We recommend **Ubuntu** for development, either natively or through **WSL** on Windows.
+
 <p align="center">
   <a href="docs/demo/scene-memory-demo.mp4"><img src="docs/demo/teaser.gif" width="800" alt="Apartment RGB-D views build a colored 3D object map. In Castle a can disappears behind a box, reappears, then moves to a new location."></a>
   <br>
@@ -287,6 +289,17 @@ python scripts/run_temporal_regression.py
 
 In `outputs/demo/temporal_regression/temporal_regression.json`, F2 keeps `missing_count` at 0, F3 recovers ID 181 and F6 marks A `MISSING`. B keeps ID 202 through F7. Inspect `timeline[7].eligible_matches` for the competing association scores.
 
+**4. Regenerate the figures, GIF and video.**
+
+Install Pillow for both the default and unfiltered exports. For MP4 video, install FFmpeg with `libx264` or omit `--ffmpeg ffmpeg` to skip video encoding.
+
+```bash
+python -m pip install "Pillow>=10.1"
+python scripts/export_demo_assets.py --ffmpeg ffmpeg
+```
+
+The exporter reruns all four fusion modes and the temporal sequence, then writes [comparison.json](docs/demo/comparison.json), six comparison and timeline PNGs, the GIF and the MP4 to `docs/demo/`. The two Open3D figures are separate captures. Use `--output-dir outputs/preview` to keep the published figures intact.
+
 <details>
 <summary>Reproduce the unfiltered baseline or vary a depth threshold</summary>
 
@@ -307,15 +320,6 @@ Compare `outputs/no-filter/comparison.json` with [the default export](docs/demo/
 
 </details>
 
-**4. Regenerate the figures, GIF and video.**
-
-```bash
-python -m pip install "Pillow>=10.1"
-python scripts/export_demo_assets.py --ffmpeg ffmpeg
-```
-
-The exporter reruns all four fusion modes and the temporal sequence, then writes [comparison.json](docs/demo/comparison.json), six comparison and timeline PNGs, the GIF and the MP4 to `docs/demo/`. The two Open3D figures are separate captures. Install FFmpeg with `libx264` for video. Omit `--ffmpeg ffmpeg` to skip MP4 encoding, or use `--output-dir outputs/preview` to keep the published figures intact.
-
 **5. Query the map with CLIP (optional).**
 
 Install [PyTorch and TorchVision](https://pytorch.org/get-started/locally/) for your platform. CLIP downloads ViT-B/32 on first use and runs on CPU or CUDA. The query reads cached masks and features without changing the cache or replay logs.
@@ -334,7 +338,7 @@ python scripts/query_map.py --scene castle --merge multi --query "a can" --top-k
 Add `--vis` on a machine with a graphical display to inspect the ranked voxels and 3D boxes. Each label shows rank, record ID and cosine score. The state filter also accepts `MISSING`. The defaults are Castle, `--merge multi`, `--top-k 3` and `--state PRESENT`.
 
 ```bash
-python -m pip install open3d
+python -m pip install "open3d==0.19.0"
 python scripts/query_map.py --scene apartment --query "a skillet" --state PRESENT NOT_OBSERVED --vis
 python scripts/query_map.py --scene castle --query "a round black lid" --state PRESENT NOT_OBSERVED --vis
 
@@ -352,7 +356,7 @@ The candidate list runs headlessly with the CPU dependencies. The other commands
 ```bash
 python scripts/visualize_frame.py --input data/holdout_preview --frame 1 --list-candidates
 
-python -m pip install open3d
+python -m pip install "open3d==0.19.0"
 python scripts/visualize_frame.py --input data/holdout_preview --frame 1 --rgb-only
 python scripts/visualize_frame.py --input data/holdout_preview --frame 1
 python scripts/visualize_frame.py --input data/holdout_preview --frame 1 --candidate-id 10
